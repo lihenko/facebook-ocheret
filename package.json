@@ -1,0 +1,32 @@
+{
+  "name": "facebook-poster",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "join": "tsx src/join-groups.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lihenko/facebook-poster.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/lihenko/facebook-poster/issues"
+  },
+  "homepage": "https://github.com/lihenko/facebook-poster#readme",
+  "dependencies": {
+    "playwright": "^1.62.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.4.0",
+    "tsx": "^4.23.11",
+    "typescript": "^7.0.2"
+  }
+}
