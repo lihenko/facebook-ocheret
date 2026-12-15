@@ -6,4 +6,5 @@ export const groups = [
   'https://www.facebook.com/groups/kamenskoeselling/',
   'https://www.facebook.com/groups/584855595519855/',
   'https://www.facebook.com/groups/344378429330181/',
+  'https://www.facebook.com/groups/vse.obyavleniya.kamenskoe/',
 ];
