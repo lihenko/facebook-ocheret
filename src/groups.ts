@@ -7,4 +7,7 @@ export const groups = [
   'https://www.facebook.com/groups/584855595519855/',
   'https://www.facebook.com/groups/344378429330181/',
   'https://www.facebook.com/groups/vse.obyavleniya.kamenskoe/',
+  'https://www.facebook.com/groups/475625236812856/',
+  'https://www.facebook.com/groups/981894139283608/buy_sell_discussion',
+  'https://www.facebook.com/groups/743755655749568/',
 ];
