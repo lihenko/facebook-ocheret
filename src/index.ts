@@ -3,7 +3,11 @@ import { launchBrowser } from './browser';
 import { groups } from './groups';
 import { posts } from './posts';
 import { getImages } from './images';
+import { getVideos } from './videos';
 import { randomDelay, randomItem } from './random';
+
+import { createInterface } from 'node:readline/promises';
+import { stdin, stdout } from 'node:process';
 
 import {
   hasPendingPost,
@@ -14,8 +18,22 @@ import {
   openComposer,
   fillPostText,
   attachPostImage,
+  attachPostVideo,
   publishPost,
 } from './composer';
+
+async function waitForEnter(): Promise<void> {
+  const readline = createInterface({
+    input: stdin,
+    output: stdout,
+  });
+
+  try {
+    await readline.question('');
+  } finally {
+    readline.close();
+  }
+}
 
 async function main() {
   const browser = await launchBrowser();
@@ -28,16 +46,17 @@ async function main() {
     });
 
     console.log('\n⏸ Залогіньтесь у Facebook у вікні браузера.');
-    console.log('Очікую 60 секунд...');
+    console.log('Коли будете готові — натисніть Enter у цьому терміналі...');
 
-    await page.waitForTimeout(60_000);
+    await waitForEnter();
 
     console.log('▶️ Продовжую виконання скрипта...\n');
 
     const images = getImages();
+    const videos = getVideos();
 
-    if (images.length === 0) {
-      throw new Error('No images found in data/images');
+    if (images.length === 0 && videos.length === 0) {
+      throw new Error('No images or videos found in data/images or data/videos');
     }
 
     if (posts.length === 0) {
@@ -51,8 +70,10 @@ async function main() {
     console.log(`Found ${groups.length} groups.`);
     console.log(`Found ${posts.length} posts.`);
     console.log(`Found ${images.length} images.`);
+    console.log(`Found ${videos.length} videos.`);
 
     const usedImages = new Set<string>();
+    const usedVideos = new Set<string>();
 
     for (const [index, groupUrl] of groups.entries()) {
       console.log('\n----------------------------------------');
@@ -102,28 +123,13 @@ async function main() {
         // 3. Вибираємо випадковий текст
         const postText = randomItem(posts);
 
-        // 4. Вибираємо невикористане зображення
-        let availableImages = images.filter(
-          (image) => !usedImages.has(image)
-        );
-
-        if (availableImages.length === 0) {
-          console.log(
-            'All images have been used. Resetting image pool.'
-          );
-
-          usedImages.clear();
-          availableImages = [...images];
-        }
-
-        const image = randomItem(availableImages);
-        usedImages.add(image);
+        // 4. Автоматично вибираємо фото або відео
+        const useVideo =
+          videos.length > 0 &&
+          (images.length === 0 || Math.random() < 0.5);
 
         console.log('\n## Selected post:\n');
         console.log(postText);
-
-        console.log('\n## Selected image:');
-        console.log(image);
 
         // 5. Відкриваємо редактор допису
         const composerOpened = await openComposer(page);
@@ -146,16 +152,60 @@ async function main() {
 
         console.log('✅ Text successfully inserted.');
 
-        // 7. Додаємо зображення
-        const imageAttached = await attachPostImage(page, image);
+        // 7. Додаємо вибране медіа
+        let mediaAttached = false;
 
-        if (!imageAttached) {
-          console.log('❌ Could not attach post image.');
+        if (useVideo) {
+          let availableVideos = videos.filter(
+            (video) => !usedVideos.has(video)
+          );
+
+          if (availableVideos.length === 0) {
+            console.log(
+              'All videos have been used. Resetting video pool.'
+            );
+
+            usedVideos.clear();
+            availableVideos = [...videos];
+          }
+
+          const video = randomItem(availableVideos);
+          usedVideos.add(video);
+
+          console.log('\n## Selected video:');
+          console.log(video);
+
+          mediaAttached = await attachPostVideo(page, video);
+        } else {
+          let availableImages = images.filter(
+            (image) => !usedImages.has(image)
+          );
+
+          if (availableImages.length === 0) {
+            console.log(
+              'All images have been used. Resetting image pool.'
+            );
+
+            usedImages.clear();
+            availableImages = [...images];
+          }
+
+          const image = randomItem(availableImages);
+          usedImages.add(image);
+
+          console.log('\n## Selected image:');
+          console.log(image);
+
+          mediaAttached = await attachPostImage(page, image);
+        }
+
+        if (!mediaAttached) {
+          console.log('❌ Could not attach media.');
           await page.keyboard.press('Escape');
           continue;
         }
 
-        console.log('✅ Image successfully attached.');
+        console.log('✅ Media successfully attached.');
 
         // 8. Публікуємо допис
         const published = await publishPost(page);
