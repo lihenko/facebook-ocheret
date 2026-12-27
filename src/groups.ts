@@ -12,4 +12,6 @@ export const groups = [
   'https://www.facebook.com/groups/981894139283608/buy_sell_discussion',
   'https://www.facebook.com/groups/743755655749568/',
   'https://www.facebook.com/groups/1229321377171312/',
+  'https://www.facebook.com/groups/1139466360888168/',
+
 ];
